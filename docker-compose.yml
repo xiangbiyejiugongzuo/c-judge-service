@@ -1,0 +1,16 @@
+# c_judge_service/docker-compose.yml
+services:
+  judge-service:
+    build: .
+    ports:
+      - "8000:8000"
+    # 核心修复：确保容器拥有访问 Docker Socket 的权限
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    # 确保 Python 可以运行
+    environment:
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    # [新增] user 配置：确保容器以能够访问 Socket 的用户运行 (通常是 root 或特定的组)
+    # 在 Windows/Mac 上，默认配置通常由 Docker Desktop 处理，但这里明确指定 root 以覆盖权限问题。
+    user: "0:0" # 以 root 用户运行 (uid:0, gid:0)
+    restart: always
